@@ -1,0 +1,30 @@
+/* Cocktail Blitz — "night bar game show": midnight navy stage, neon cyan & lime. */
+:root {
+  --bg-a: #111a3e;
+  --bg-b: #070b1d;
+  --bg-glow: rgba(0, 229, 255, 0.13);
+  --text: #eef4ff;
+  --text-dim: rgba(238, 244, 255, 0.62);
+
+  --accent: #00e5ff;
+  --accent-edge: #0894b8;
+  --accent-ink: #062536;
+  --gold: #ffd14d;
+
+  --chip: rgba(255, 255, 255, 0.07);
+  --chip-border: rgba(255, 255, 255, 0.15);
+
+  --card: #ffffff;
+  --btn-surface: #1c2750;
+  --btn-edge: #0d1430;
+  --btn-ink: #eef4ff;
+
+  --good: #2ec971;
+  --good-edge: #1f9d57;
+  --bad: #ff5252;
+  --bad-edge: #c63a3a;
+
+  --you: rgba(255, 209, 77, 0.14);
+  --you-border: #ffd14d;
+  --focus: #8ab4ff;
+}

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b1d">
+<title>Cocktail Blitz</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="decor" aria-hidden="true"></div>
+
+<!-- ============ START ============ -->
+<main id="screen-start" class="screen">
+  <div class="start-hero">
+    <div class="badge-row"><span class="badge">⏱ 60-SECOND CHALLENGE</span></div>
+    <h1 class="game-title"><span class="title-emoji" id="title-emoji"></span><br><span id="title-main"></span></h1>
+    <p class="tagline" id="tagline"></p>
+  </div>
+
+  <div class="start-cards">
+    <div class="stat-card">
+      <div class="stat-label">Personal best</div>
+      <div class="stat-value" id="start-best">—</div>
+    </div>
+    <button class="stat-card stat-link" id="btn-show-board" type="button">
+      <div class="stat-label">Leaderboard</div>
+      <div class="stat-value">🏆</div>
+    </button>
+  </div>
+
+  <div class="start-cta">
+    <div class="preload" id="preload">
+      <div class="preload-bar"><div class="preload-fill" id="preload-fill"></div></div>
+      <div class="preload-text" id="preload-text"></div>
+    </div>
+    <button class="btn btn-primary btn-huge" id="btn-play" type="button" disabled>PLAY</button>
+  </div>
+
+  <div class="sheet" id="board-sheet" hidden>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2>🏆 Leaderboard</h2>
+        <button class="sheet-close" id="btn-close-board" type="button" aria-label="Close leaderboard">✕</button>
+      </div>
+      <ol class="board" id="start-board"></ol>
+    </div>
+  </div>
+</main>
+
+<!-- ============ GAME ============ -->
+<main id="screen-game" class="screen" hidden>
+  <div class="hud">
+    <div class="timer" id="timer" aria-live="off">60</div>
+    <div class="hud-right">
+      <div class="streak" id="streak" hidden>🔥 <span id="streak-n"></span></div>
+      <div class="score-pill"><span id="score">0</span></div>
+    </div>
+  </div>
+  <div class="photo-wrap">
+    <div class="photo-card">
+      <img id="photo" alt="Mystery item — pick its name below" draggable="false">
+      <div class="plus-one" id="plus-one" hidden>+1</div>
+    </div>
+    <div class="q-count" id="q-count"></div>
+  </div>
+  <div class="answers" id="answers" role="group" aria-label="Answer choices">
+    <button class="btn btn-answer" type="button" data-i="0"><span class="mark" aria-hidden="true"></span><span class="choice"></span></button>
+    <button class="btn btn-answer" type="button" data-i="1"><span class="mark" aria-hidden="true"></span><span class="choice"></span></button>
+    <button class="btn btn-answer" type="button" data-i="2"><span class="mark" aria-hidden="true"></span><span class="choice"></span></button>
+  </div>
+  <div class="sr-only" id="feedback-live" aria-live="polite"></div>
+</main>
+
+<!-- ============ RESULTS ============ -->
+<main id="screen-results" class="screen" hidden>
+  <div class="results-head">
+    <div class="times-up">TIME'S UP!</div>
+    <div class="final-score" id="final-score">0</div>
+    <div class="best-line" id="best-line"></div>
+  </div>
+
+  <section class="qualify" id="qualify" hidden>
+    <div class="qualify-card">
+      <div class="qualify-title" id="qualify-title">You made the board!</div>
+      <form id="name-form">
+        <input id="name-input" type="text" minlength="2" maxlength="14" autocomplete="nickname"
+               placeholder="Your name" aria-label="Display name for the leaderboard">
+        <button class="btn btn-primary" id="btn-claim" type="submit">Lock it in</button>
+      </form>
+      <button class="link-btn" id="btn-skip-name" type="button">Skip</button>
+    </div>
+  </section>
+
+  <section class="board-section">
+    <h2 class="board-title">🏆 Leaderboard</h2>
+    <ol class="board" id="results-board"></ol>
+    <div class="gap-line" id="gap-line" hidden></div>
+  </section>
+
+  <details class="recap" id="recap" hidden>
+    <summary id="recap-summary"></summary>
+    <ul class="recap-list" id="recap-list"></ul>
+  </details>
+
+  <div class="results-cta">
+    <button class="btn btn-primary btn-huge" id="btn-again" type="button">PLAY AGAIN</button>
+    <button class="link-btn" id="btn-home" type="button">Home</button>
+  </div>
+</main>
+
+<!-- ============ COUNTDOWN OVERLAY ============ -->
+<div class="overlay" id="countdown" hidden><div class="count-num" id="count-num">3</div></div>
+
+<script src="vendor/confetti.min.js"></script>
+<script src="config.js"></script>
+<script src="data/items.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
