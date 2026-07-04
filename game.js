@@ -163,10 +163,7 @@
     elCountdown.hidden = false;
     elCountNum.classList.toggle("go", n === 0);
     elCountNum.textContent = n === 0 ? "GO!" : String(n);
-    // retrigger the zoom animation
-    elCountNum.style.animation = "none";
-    void elCountNum.offsetWidth;
-    elCountNum.style.animation = "";
+    restartAnimation(elCountNum); // retrigger the zoom animation
     if (n === 0) {
       setTimeout(function () {
         elCountdown.hidden = true;
@@ -348,15 +345,13 @@
   function popScore() {
     var pill = elScore.parentElement;
     pill.classList.remove("pop");
-    void pill.offsetWidth;
+    reflow(pill);
     pill.classList.add("pop");
   }
 
   function showPlusOne() {
     elPlusOne.hidden = false;
-    elPlusOne.style.animation = "none";
-    void elPlusOne.offsetWidth;
-    elPlusOne.style.animation = "";
+    restartAnimation(elPlusOne);
     setTimeout(function () { elPlusOne.hidden = true; }, 580);
   }
 
@@ -443,9 +438,7 @@
     run.qualifies = false;
     $("qualify").hidden = true;
     renderBoard($("results-board"), board, null);
-    if (!reducedMotion && window.confetti) {
-      window.confetti({ particleCount: 60, spread: 70, origin: { y: 0.7 } });
-    }
+    confettiBurst({ particleCount: 60, spread: 70, origin: { y: 0.7 } });
   }
 
   function onSkipName() {
@@ -502,14 +495,14 @@
   }
 
   function fireConfetti() {
-    if (reducedMotion || !window.confetti) return;
+    if (!confettiEnabled()) return;
     var end = Date.now() + 900;
     (function frame() {
-      window.confetti({ particleCount: 5, angle: 60, spread: 60, origin: { x: 0, y: 0.7 } });
-      window.confetti({ particleCount: 5, angle: 120, spread: 60, origin: { x: 1, y: 0.7 } });
+      confettiBurst({ particleCount: 5, angle: 60, spread: 60, origin: { x: 0, y: 0.7 } });
+      confettiBurst({ particleCount: 5, angle: 120, spread: 60, origin: { x: 1, y: 0.7 } });
       if (Date.now() < end) requestAnimationFrame(frame);
     })();
-    window.confetti({ particleCount: 120, spread: 100, origin: { y: 0.6 } });
+    confettiBurst({ particleCount: 120, spread: 100, origin: { y: 0.6 } });
   }
 
   // ================================================================
@@ -526,6 +519,16 @@
     }
     return arr;
   }
+  // force a synchronous reflow so a CSS animation can be replayed
+  function reflow(el) { void el.offsetWidth; }
+  // replay an element's CSS animation from the start
+  function restartAnimation(el) {
+    el.style.animation = "none";
+    reflow(el);
+    el.style.animation = "";
+  }
+  function confettiEnabled() { return !reducedMotion && !!window.confetti; }
+  function confettiBurst(opts) { if (confettiEnabled()) window.confetti(opts); }
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
