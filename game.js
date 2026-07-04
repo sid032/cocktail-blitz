@@ -86,7 +86,26 @@
     $("btn-skip-name").addEventListener("click", onSkipName);
 
     // testing hook (not part of gameplay)
-    window.__blitz = { state: function () { return run; }, items: ITEMS.length };
+    window.__blitz = {
+      state: function () { return run; },
+      items: ITEMS.length,
+      // pure/logic helpers exposed for unit tests only
+      _setRun: function (r) { run = r; },
+      tierTarget: tierTarget,
+      FALLBACK: FALLBACK,
+      unusedOfTier: unusedOfTier,
+      pickAnswerItem: pickAnswerItem,
+      namesOf: namesOf,
+      conflicts: conflicts,
+      sameGroupChance: sameGroupChance,
+      pickDistractors: pickDistractors,
+      insertionRank: insertionRank,
+      loadBoard: loadBoard,
+      saveBoard: saveBoard,
+      store: store,
+      shuffle: shuffle,
+      escapeHtml: escapeHtml,
+    };
   }
 
   function buildDecor() {
