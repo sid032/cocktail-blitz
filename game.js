@@ -6,6 +6,24 @@
   var CFG = window.BLITZ_CONFIG;
   var ITEMS = window.BLITZ_ITEMS;
 
+  // Surface a fatal init failure to the player instead of leaving a broken,
+  // silent screen. Safe to call before the rest of the DOM wiring exists.
+  function showFatalError(message) {
+    var host = document.body || document.documentElement;
+    var banner = document.getElementById("fatal-error");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "fatal-error";
+      banner.setAttribute("role", "alert");
+      banner.style.cssText =
+        "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;" +
+        "justify-content:center;padding:24px;text-align:center;background:#070b1d;" +
+        "color:#fff;font:600 18px/1.5 system-ui,sans-serif;";
+      host.appendChild(banner);
+    }
+    banner.textContent = message;
+  }
+
   var params = new URLSearchParams(location.search);
   var RUN_SECONDS = Math.max(3, parseInt(params.get("t") || "60", 10) || 60);
   var FEEDBACK_MS = 520;          // FR-5: never block input longer than 600ms
@@ -21,10 +39,21 @@
       try {
         var v = localStorage.getItem(CFG.key + "." + k);
         return v === null ? fallback : JSON.parse(v);
-      } catch (e) { return fallback; }
+      } catch (e) {
+        // Unavailable (private mode) or corrupt value — fall back, but don't
+        // fail silently: a corrupt key would otherwise reset without a trace.
+        console.warn("[blitz] could not read stored '" + k + "':", e);
+        return fallback;
+      }
     },
     set: function (k, v) {
-      try { localStorage.setItem(CFG.key + "." + k, JSON.stringify(v)); } catch (e) {}
+      try {
+        localStorage.setItem(CFG.key + "." + k, JSON.stringify(v));
+      } catch (e) {
+        // Storage unavailable/full — gameplay continues, but log so lost
+        // persistence (best score, leaderboard) is observable.
+        console.warn("[blitz] could not persist '" + k + "':", e);
+      }
     },
   };
 
@@ -49,6 +78,15 @@
   // Boot
   // ================================================================
   function boot() {
+    // Fail loudly if a content/config script did not load or is malformed,
+    // rather than throwing an opaque TypeError on a blank screen.
+    if (!CFG || typeof CFG !== "object") {
+      throw new Error("BLITZ_CONFIG is missing — config.js failed to load.");
+    }
+    if (!Array.isArray(ITEMS) || ITEMS.length === 0) {
+      throw new Error("BLITZ_ITEMS is missing or empty — data/items.js failed to load.");
+    }
+
     document.title = CFG.title;
     $("title-emoji").textContent = CFG.emoji;
     var main = CFG.title.replace(" " + CFG.titleAccent, "");
@@ -106,6 +144,7 @@
   // Preload (FR-30 / quality baseline: no mid-game image fetches)
   // ================================================================
   var loadedCount = 0, playReady = false;
+  var failedImages = [];
   function preloadImages() {
     var total = ITEMS.length;
     var fill = $("preload-fill"), text = $("preload-text");
@@ -121,13 +160,27 @@
       if (!playReady && loadedCount >= Math.min(PRELOAD_READY_COUNT, total)) enablePlay();
       update();
     }
+    // A broken image still counts toward "loaded" so Play unlocks, but we
+    // record the failure instead of swallowing it — a whole missing asset
+    // pack would otherwise surface only as blank photos mid-game.
     ITEMS.forEach(function (item) {
       var img = new Image();
-      img.onload = img.onerror = function () { loadedCount++; maybeReady(); };
+      img.onload = function () { loadedCount++; maybeReady(); };
+      img.onerror = function () {
+        failedImages.push(item.id);
+        console.warn("[blitz] image failed to preload: " + item.img);
+        loadedCount++;
+        maybeReady();
+      };
       img.src = item.img;
       item._pre = img; // hold reference so the browser keeps it cached
     });
-    setTimeout(function () { if (!playReady) enablePlay(); }, 8000); // slow-network safety
+    setTimeout(function () {
+      if (failedImages.length) {
+        console.warn("[blitz] " + failedImages.length + "/" + total + " images failed to load.");
+      }
+      if (!playReady) enablePlay();
+    }, 8000); // slow-network safety
     update();
   }
   function enablePlay() {
@@ -532,5 +585,10 @@
     });
   }
 
-  boot();
+  try {
+    boot();
+  } catch (e) {
+    console.error("[blitz] failed to start:", e);
+    showFatalError("Something went wrong loading the game. Please refresh to try again.");
+  }
 })();
