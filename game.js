@@ -416,7 +416,7 @@
       run.misses.forEach(function (m) {
         var li = document.createElement("li");
         li.innerHTML =
-          '<img src="' + m.img + '" alt="">' +
+          '<img src="' + escapeHtml(m.img) + '" alt="">' +
           '<div class="recap-info"><div class="recap-correct">' + escapeHtml(m.name) + "</div>" +
           '<div class="recap-picked">You picked <s>' + escapeHtml(m.picked) + "</s></div></div>";
         list.appendChild(li);
@@ -479,7 +479,7 @@
         '<span class="rank">' + (i < 3 ? MEDALS[i] : i + 1) + "</span>" +
         '<span class="b-name">' + escapeHtml(entry.name) + "</span>" +
         (entry.you ? '<span class="you-badge">YOU</span>' : "") +
-        '<span class="b-score">' + entry.score + "</span>";
+        '<span class="b-score">' + escapeHtml(entry.score) + "</span>";
       host.appendChild(li);
     });
   }
